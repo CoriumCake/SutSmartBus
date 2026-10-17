@@ -1,0 +1,82 @@
+/*
+ * SUT Smart Bus - PM / GPS Unit Configuration
+ * ===========================================
+ *
+ * 1. Copy this file to "config.h" in the same folder.
+ * 2. Fill in Wi-Fi, MQTT and bus identification.
+ * 3. Upload with the "ESP32 Dev Module" board profile.
+ *
+ * config.h is gitignored. Never commit real credentials.
+ *
+ * Optional tuning macros (PM_DEBUG_MODE, publish intervals, change
+ * thresholds) have defaults in pm.ino and can be overridden here.
+ */
+
+#ifndef CONFIG_H
+#define CONFIG_H
+
+// ============================================
+// Wi-Fi
+// ============================================
+
+#define WIFI_SSID                 "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD             "YOUR_WIFI_PASSWORD"
+
+// Optional fallback network. Leave as-is or set to "" to disable.
+#define WIFI_FALLBACK_1_SSID      ""
+#define WIFI_FALLBACK_1_PASSWORD  ""
+
+// ============================================
+// MQTT broker
+// ============================================
+
+// Either set MQTT_SERVER + MQTT_PORT, or set a full MQTT_URI
+// (mqtt://, mqtts://, ws://, wss://). MQTT_URI wins when non-empty.
+// The firmware refuses to connect while these placeholders are present.
+#define MQTT_SERVER               "your_mqtt_host"
+#define MQTT_PORT                 1883
+#define MQTT_URI                  ""
+
+// PEM root CA for mqtts:// or wss://. Leave "" for plain mqtt://.
+#define MQTT_ROOT_CA              ""
+
+// Topics. These must match server/app/constants.py.
+#define MQTT_TOPIC                "sut/bus/gps"
+#define MQTT_TOPIC_FAST           "sut/bus/gps/fast"
+#define MQTT_TOPIC_OTA            "sut/ota/pm"
+
+// ============================================
+// Bus identification
+// ============================================
+
+// Must match the bus name registered on the server (see server/register_bus.py)
+// so GPS and PM data merge into the right bus record.
+#define BUS_NAME                  "SUT-BUS-01"
+
+// mDNS hostname for the local status page (http://<WEB_NAME>.local).
+#define WEB_NAME                  "sutbus"
+
+// ============================================
+// Hardware pins
+// ============================================
+
+// GPS module (NEO-6M), UART2
+#define GPS_RX_PIN                32
+#define GPS_TX_PIN                33
+
+// PM sensor (PMS5003 / PMS7003), UART1
+#define PMS_RX_PIN                16
+#define PMS_TX_PIN                17
+
+// Temperature / humidity sensor
+#define DHTPIN                    14
+#define DHTTYPE                   DHT11
+
+// ============================================
+// Timing
+// ============================================
+
+// Minimum interval between fast GPS publishes, in milliseconds.
+#define GPS_INTERVAL              500
+
+#endif // CONFIG_H

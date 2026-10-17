@@ -1,0 +1,88 @@
+/*
+ * SUT Smart Bus - ESP32-CAM Passenger Counter Configuration
+ * =========================================================
+ *
+ * 1. Copy this file to "config.h" in the same folder.
+ * 2. Fill in Wi-Fi, MQTT, bus identity and secrets.
+ * 3. Upload with the "AI Thinker ESP32-CAM" board profile.
+ *
+ * config.h is gitignored. Never commit real credentials.
+ *
+ * Counting thresholds (MOTION_THRESHOLD, ZONE_L, COOLDOWN, ...) live in
+ * esp32_cam.ino as runtime variables, not here.
+ */
+
+#ifndef CONFIG_H
+#define CONFIG_H
+
+// ============================================
+// Wi-Fi
+// ============================================
+
+#define WIFI_SSID                 "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD             "YOUR_WIFI_PASSWORD"
+
+// Optional fallback networks. Set SSID to "" to disable.
+#define WIFI_FALLBACK_1_SSID      ""
+#define WIFI_FALLBACK_1_PASSWORD  ""
+#define WIFI_FALLBACK_2_SSID      ""
+#define WIFI_FALLBACK_2_PASSWORD  ""
+
+// ============================================
+// MQTT broker
+// ============================================
+
+// Either set MQTT_SERVER + MQTT_PORT, or set a full MQTT_URI
+// (mqtt://, mqtts://, ws://, wss://). MQTT_URI wins when non-empty.
+// The firmware refuses to connect while these placeholders are present.
+#define MQTT_SERVER               "your_mqtt_host"
+#define MQTT_PORT                 1883
+#define MQTT_URI                  ""
+
+// PEM root CA for mqtts:// or wss://. Leave "" for plain mqtt://.
+#define MQTT_ROOT_CA              ""
+
+// Topics. These must match server/app/constants.py.
+#define MQTT_TOPIC_DETECTION      "bus/door/count"
+#define MQTT_TOPIC_RING_PREFIX    "sut/bus"
+#define MQTT_TOPIC_OTA            "sut/ota/esp32_cam"
+
+// ============================================
+// Bus identity
+// ============================================
+
+// Logical bus MAC reported to the server. Leave "" to use this board's own
+// MAC. Set it when the camera should report as the same bus as the PM unit.
+#define BUS_MAC_ALIAS             ""
+
+// Optional extra identities this camera also answers ring/reset commands for.
+#define BUS_ID_ALIAS              ""
+#define BUS_NAME_ALIAS            ""
+
+// ============================================
+// Secrets
+// ============================================
+
+// Must equal RING_COMMAND_SECRET in the server .env. Ring and passenger-count
+// reset commands are HMAC-signed with it; unsigned commands are rejected
+// unless RING_ALLOW_UNSIGNED_COMMANDS is set to true.
+#define RING_COMMAND_SECRET       ""
+
+// Fallback signing key when RING_COMMAND_SECRET is empty. Must then equal
+// API_SECRET_KEY in the server .env.
+#define API_KEY                   ""
+
+// ============================================
+// OTA updates
+// ============================================
+
+#define OTA_ENABLED               true
+#define FIRMWARE_VERSION          "1.0.0"
+
+// PEM root CA for HTTPS firmware downloads. Leave "" for HTTP.
+#define OTA_ROOT_CA               ""
+
+// Only for testing. Allows HTTPS OTA without certificate validation.
+#define OTA_ALLOW_INSECURE_TLS    false
+
+#endif // CONFIG_H

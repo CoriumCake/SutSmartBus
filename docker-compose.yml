@@ -46,7 +46,9 @@ services:
     restart: unless-stopped
     ports:
       - "1883:1883"   # MQTT
-      - "9001:9001"   # WebSocket
+      # WebSocket listener is anonymous. Keep it off the public interface;
+      # A host-run or in-Docker cloudflared can still reach it.
+      - "127.0.0.1:9001:9001"
     volumes:
       - ./server/docker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - mosquitto_data:/mosquitto/data
@@ -88,7 +90,8 @@ services:
       - RATE_LIMIT_PER_MINUTE=${RATE_LIMIT_PER_MINUTE:-60}
       - MAX_UPLOAD_SIZE=${MAX_UPLOAD_SIZE:-2097152}
       - OTA_FALLBACK_IP=${OTA_FALLBACK_IP:-203.158.3.14}
-      - DB_FILE=${DB_FILE:-bus_passengers.db}
+      # Must live under /app/data so it is kept in the server_data volume.
+      - DB_FILE=${DB_FILE:-/app/data/bus_passengers.db}
 
     volumes:
       - ./server/firmware:/app/firmware
