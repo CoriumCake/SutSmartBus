@@ -24,7 +24,7 @@ server/
 |-- app/         # FastAPI app, routers, data access
 |-- core/        # shared config and auth helpers
 |-- routes/      # route and PM zone JSON data
-|-- scripts/     # setup and operational helpers
+|-- scripts/     # Windows setup helpers, seed and maintenance scripts (run from server/)
 |-- telemetry/   # telemetry-side utilities
 |-- Dockerfile
 `-- requirements.txt

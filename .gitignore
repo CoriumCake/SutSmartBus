@@ -62,5 +62,14 @@ hardware/esp32_cam/config.h
 hardware/pm/config.h
 
 
-# AI tool configs (may contain tokens)
+# AI tool configs and agent instruction files (may contain tokens)
 .gemini/
+.claude/
+.cursor/
+.codex/
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.cursorrules
+.windsurfrules

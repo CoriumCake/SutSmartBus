@@ -35,6 +35,6 @@ async def register_bus(mac_address, bus_name, bus_id=None):
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("Usage: python3 register_bus.py <MAC_ADDRESS> <BUS_NAME> [BUS_ID]")
+        print("Usage: python3 scripts/register_bus.py <MAC_ADDRESS> <BUS_NAME> [BUS_ID]")
         sys.exit(1)
     asyncio.run(register_bus(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))

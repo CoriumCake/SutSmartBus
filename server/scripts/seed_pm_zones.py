@@ -1,10 +1,11 @@
 import asyncio
 import json
 import os
+from pathlib import Path
 from motor.motor_asyncio import AsyncIOMotorClient
 
 # Path to the shared JSON source of truth
-JSON_PATH = "routes/pm_zones.json"
+JSON_PATH = Path(__file__).resolve().parent.parent / "routes" / "pm_zones.json"
 
 async def seed_zones():
     uri = "mongodb://localhost:27017"

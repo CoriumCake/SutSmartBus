@@ -36,3 +36,4 @@ Helper sketch used during device registration.
 
 - [server](../server/README.md) - FastAPI backend and Docker services
 - [apps/flutter](../apps/flutter/README.md) - Flutter mobile app
+- [apps/route_editor](../apps/route_editor/README.md) - Flutter route editing tool
