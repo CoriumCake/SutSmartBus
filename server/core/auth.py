@@ -1,10 +1,15 @@
 """
 API Key Authentication Middleware
 
-If API_SECRET_KEY is set in .env, protected API requests must include the
-X-API-Key header. Public mobile app read endpoints stay available without a
+Protected API requests must include the X-API-Key header matching
+API_SECRET_KEY. Public mobile app read endpoints stay available without a
 client-shipped secret.
+
+If API_SECRET_KEY is not set, protected requests are rejected (fail closed)
+unless ALLOW_INSECURE_DEV=true is set for local development.
 """
+
+import hmac
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -54,9 +59,6 @@ PUBLIC_METHOD_PATHS = {
     ("POST", "/api/rides/end"),
     ("POST", "/api/rides/status"),
     ("POST", "/api/ring"),
-    ("PUT", "/api/developer-settings"),
-    ("POST", "/api/developer-settings/sync-assigned-bus-location"),
-    ("POST", "/api/developer-settings/reset-passenger-count"),
 }
 
 
@@ -79,29 +81,30 @@ def _is_public_request(method: str, path: str) -> bool:
 
 class APIKeyMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
-        # Skip auth if no API key is configured
-        if not settings.API_SECRET_KEY:
-            return await call_next(request)
-        
         # Allow explicit public app/review paths without auth.
         path = request.url.path
         if _is_public_request(request.method, path):
             return await call_next(request)
-        
-        # Check for API key in header
+
+        if not settings.API_SECRET_KEY:
+            # Fail closed: only skip auth when explicitly allowed for local dev.
+            if settings.ALLOW_INSECURE_DEV:
+                return await call_next(request)
+            return JSONResponse(
+                status_code=503,
+                content={"detail": "Server misconfigured: API_SECRET_KEY is not set."}
+            )
+
+        # Header only: query-string keys leak into logs and browser history.
         api_key = request.headers.get("X-API-Key")
-        
-        # Fallback: Check query param (useful for OTA/legacy devices)
-        if not api_key:
-            api_key = request.query_params.get("api_key")
-        
+
         if not api_key:
             return JSONResponse(
                 status_code=401,
                 content={"detail": "Missing API key. Include X-API-Key header."}
             )
         
-        if api_key != settings.API_SECRET_KEY:
+        if not hmac.compare_digest(api_key.encode(), settings.API_SECRET_KEY.encode()):
             return JSONResponse(
                 status_code=403,
                 content={"detail": "Invalid API key"}

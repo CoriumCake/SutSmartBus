@@ -82,12 +82,13 @@ services:
       - MONGODB_URL=${MONGODB_URL:-mongodb://mongodb:27017/sut_smart_bus}
       - TZ=${TZ:-Asia/Bangkok}
       - API_SECRET_KEY=${API_SECRET_KEY:-}
+      - ALLOW_INSECURE_DEV=${ALLOW_INSECURE_DEV:-false}
       - RING_COMMAND_SECRET=${RING_COMMAND_SECRET:-}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
-      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - CORS_ORIGINS=${CORS_ORIGINS:-}
       - RATE_LIMIT_PER_MINUTE=${RATE_LIMIT_PER_MINUTE:-60}
       - MAX_UPLOAD_SIZE=${MAX_UPLOAD_SIZE:-2097152}
-      - OTA_FALLBACK_IP=${OTA_FALLBACK_IP:-203.158.3.14}
+      - OTA_FALLBACK_IP=${OTA_FALLBACK_IP:-}
       - DB_FILE=${DB_FILE:-bus_passengers.db}
 
     volumes:

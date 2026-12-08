@@ -15,7 +15,7 @@ def get_lan_ip():
         s.connect(('10.255.255.255', 1))
         IP = s.getsockname()[0]
     except Exception:
-        IP = config.settings.OTA_FALLBACK_IP
+        IP = config.settings.OTA_FALLBACK_IP or None
     finally:
         s.close()
     return IP
@@ -27,6 +27,11 @@ def get_ota_base_url():
         return public_base.rstrip("/")
 
     server_ip = get_lan_ip()
+    if not server_ip:
+        raise HTTPException(
+            status_code=500,
+            detail="Cannot build OTA URL: set OTA_PUBLIC_BASE_URL or OTA_FALLBACK_IP",
+        )
     return f"http://{server_ip}:8000"
 
 @router.post("/trigger-ota", response_model=schemas.FirmwareUpdateResponse)

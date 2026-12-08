@@ -70,6 +70,13 @@ init_static()
 async def lifespan(app: FastAPI):
     # Startup
     print("🚀 SUT Smart Bus Server is starting...")
+    if not settings.API_SECRET_KEY:
+        if settings.ALLOW_INSECURE_DEV:
+            print("[WARN] API_SECRET_KEY not set; ALLOW_INSECURE_DEV=true leaves protected endpoints open.")
+        else:
+            print("[ERROR] API_SECRET_KEY not set; protected endpoints will return 503.")
+    if not settings.ADMIN_PASSWORD:
+        print("[WARN] ADMIN_PASSWORD not set; admin endpoints are disabled.")
     init_sqlite()
     
     # Pass lifecycle loop to async tasks
@@ -111,7 +118,7 @@ app = FastAPI(
 app.add_middleware(APIKeyMiddleware)
 
 # 2. CORS (Executes first)
-cors_origins = settings.CORS_ORIGINS.split(",") if settings.CORS_ORIGINS != "*" else ["*"]
+cors_origins = [o.strip() for o in settings.CORS_ORIGINS.split(",") if o.strip()]
 if "*" in cors_origins:
     app.add_middleware(
         CORSMiddleware,
