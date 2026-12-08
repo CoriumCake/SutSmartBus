@@ -17,17 +17,22 @@ class Settings(BaseSettings):
     FIRMWARE_DIR: str = "firmware"
     
     # Security Settings
-    # If set, protected API requests must include X-API-Key header.
+    # Protected API requests must include the X-API-Key header.
     # Public mobile read/user endpoints remain unauthenticated.
+    # If API_SECRET_KEY is empty, protected endpoints are rejected (fail closed)
+    # unless ALLOW_INSECURE_DEV=true is set for local development.
     API_SECRET_KEY: Optional[str] = None
+    ALLOW_INSECURE_DEV: bool = False
     RING_COMMAND_SECRET: Optional[str] = None
-    ADMIN_PASSWORD: str = "admin123"
+    # No default: admin login is disabled until ADMIN_PASSWORD is set.
+    ADMIN_PASSWORD: Optional[str] = None
     
     # Maximum firmware file size (2MB default - ESP32 typically < 1.5MB)
     MAX_UPLOAD_SIZE: int = 2 * 1024 * 1024  # 2MB in bytes
     
-    # CORS allowed origins (comma-separated, or "*" for all)
-    CORS_ORIGINS: str = "*"
+    # CORS allowed origins (comma-separated). Empty means no cross-origin
+    # browser access; "*" must be set explicitly to allow all origins.
+    CORS_ORIGINS: str = ""
     
     # Rate limiting (requests per minute)
     RATE_LIMIT_PER_MINUTE: int = 60
@@ -36,7 +41,8 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
 
     # OTA Settings
-    OTA_FALLBACK_IP: str = "203.158.3.14"
+    # Server address advertised to devices when LAN IP detection fails.
+    OTA_FALLBACK_IP: str = ""
     OTA_PUBLIC_BASE_URL: Optional[str] = None
     
     # Database Settings

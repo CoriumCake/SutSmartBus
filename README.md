@@ -66,11 +66,13 @@ Firmware lives in `hardware/`.
 - `hardware/pm/`: GPS and air-quality unit
 - `hardware/get_mac_address/`: helper sketch for device registration
 
-See [hardware/README.md](/C:/Users/maple/Documents/Coding/SutSmartBus/hardware/README.md) for setup details.
+See [hardware/README.md](hardware/README.md) for setup details.
 
 ## Repo Notes
 
 - Generated Flutter build output and local secrets are intentionally ignored.
-- Use [server/.env.example](/C:/Users/maple/Documents/Coding/SutSmartBus/server/.env.example) and [.env.example](/C:/Users/maple/Documents/Coding/SutSmartBus/.env.example) as templates for local configuration.
+- Use [server/.env.example](server/.env.example) and [.env.example](.env.example) as templates for local configuration.
 - The repo is already organized as a monorepo, so cleanup is mostly about keeping build artifacts and tool-specific files out of source control.
 - GitHub Actions can read the same keys through repository `Secrets` and `Variables`, especially `API_SECRET_KEY` and `ADMIN_PASSWORD`.
+- Required server settings: `API_SECRET_KEY` (protected endpoints return 503 without it) and `ADMIN_PASSWORD` (admin endpoints are disabled without it). Set `CORS_ORIGINS` to the comma-separated web origins that need browser access (empty by default), and `OTA_PUBLIC_BASE_URL` or `OTA_FALLBACK_IP` if devices cannot reach the auto-detected LAN IP.
+- For local development only, `ALLOW_INSECURE_DEV=true` (in the root `.env`) lets `docker-compose up` run with an empty `API_SECRET_KEY`, leaving protected endpoints open. Never set it in production.

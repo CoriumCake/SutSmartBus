@@ -28,6 +28,8 @@ jobs:
       MAX_UPLOAD_SIZE: ${{ vars.MAX_UPLOAD_SIZE }}
       OTA_FALLBACK_IP: ${{ vars.OTA_FALLBACK_IP }}
       DB_FILE: ${{ vars.DB_FILE }}
+      # Ephemeral smoke-test stack: allow startup without real secrets.
+      ALLOW_INSECURE_DEV: "true"
 
     steps:
       - name: Checkout

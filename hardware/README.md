@@ -34,5 +34,5 @@ Helper sketch used during device registration.
 
 ## Related Modules
 
-- [server](/C:/Users/maple/Documents/Coding/SutSmartBus/server/README.md) - FastAPI backend and Docker services
-- [apps/flutter](/C:/Users/maple/Documents/Coding/SutSmartBus/apps/flutter/README.md) - Flutter mobile app
+- [server](../server/README.md) - FastAPI backend and Docker services
+- [apps/flutter](../apps/flutter/README.md) - Flutter mobile app

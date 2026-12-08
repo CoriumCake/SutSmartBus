@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
 		"name": "SUT Smart Bus API",
-		"description": "Collection to test the SUT Smart Bus Server API endpoints.\n\n## Authentication\nAPI Key authentication is ENABLED. All requests (except /health) require the X-API-Key header.\n\n## Server URLs\n- **Local**: http://localhost:8000\n- **LAN**: http://203.158.3.14:8000\n- **Cloudflare Tunnel**: https://bus.coe.sut.ac.th (if configured)\n\n## Setup\n1. Edit the `api_key` variable with your actual API key from .env\n2. Change `base_url` to match your server",
+		"description": "Collection to test the SUT Smart Bus Server API endpoints.\n\n## Authentication\nAPI Key authentication is ENABLED. All requests (except /health) require the X-API-Key header.\n\n## Server URLs\n- **Local**: http://localhost:8000\n- **LAN**: http://<server-lan-ip>:8000\n- **Cloudflare Tunnel**: https://bus.coe.sut.ac.th (if configured)\n\n## Setup\n1. Edit the `api_key` variable with your actual API key from .env\n2. Change `base_url` to match your server",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
