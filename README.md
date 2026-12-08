@@ -106,6 +106,13 @@ See [hardware/README.md](hardware/README.md) for board settings and configuratio
 - Local secrets (`.env`, firmware `config.h`) are git-ignored; use the `.env.example` files as templates.
 - GitHub Actions reads the same keys from repository Secrets and Variables, notably
   `API_SECRET_KEY` and `ADMIN_PASSWORD`.
+- Required server settings: `API_SECRET_KEY` (protected endpoints return 503 without it) and
+  `ADMIN_PASSWORD` (admin endpoints are disabled without it). Set `CORS_ORIGINS` to the
+  comma-separated web origins that need browser access (empty by default), and
+  `OTA_PUBLIC_BASE_URL` or `OTA_FALLBACK_IP` if devices cannot reach the auto-detected LAN IP.
+- For local development only, `ALLOW_INSECURE_DEV=true` (in the root `.env`) lets
+  `docker-compose up` run with an empty `API_SECRET_KEY`, leaving protected endpoints open.
+  Never set it in production.
 
 ## License
 
