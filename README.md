@@ -1,78 +1,112 @@
 # SUT Smart Bus
 
-SUT Smart Bus is a single repository for the mobile app, backend services, and ESP32 firmware used by the campus bus tracking system.
+SUT Smart Bus is a campus bus tracking system for Suranaree University of Technology.
+ESP32 units on each bus report GPS position, passenger counts, and air quality
+(PM2.5 / PM10); a FastAPI backend collects the data, and a Flutter app shows live
+buses, routes, passenger counts, and air-quality information to riders.
 
-## Monorepo Layout
+This repository is a monorepo containing the mobile app, an internal route editor,
+the backend, and the ESP32 firmware.
+
+## Architecture
+
+```text
+ESP32 units on the bus                Server (docker-compose)                 Clients
+----------------------               -----------------------------           ------------------
+hardware/pm         (GPS, PM)  --MQTT-->  Mosquitto  -->  FastAPI  <--REST--  apps/flutter
+hardware/esp32_cam  (passengers)              |          (server/)            apps/route_editor
+                                              |              |
+                                              |           MongoDB
+                                              +------------MQTT (live updates)--> apps/flutter
+```
+
+- The firmware publishes GPS, air-quality, passenger-count, and status messages to the Mosquitto MQTT broker.
+- The FastAPI server subscribes to those topics, stores state and history in MongoDB,
+  and exposes a REST API (buses, routes, PM zones, analytics, OTA firmware updates).
+- The Flutter app reads from the REST API and subscribes to MQTT for live bus positions
+  and passenger counts.
+
+## Repository Layout
 
 ```text
 SutSmartBus/
 |-- apps/
-|   `-- flutter/      # Flutter client
-|-- server/           # FastAPI API, Docker config, scripts
-|-- hardware/         # ESP32 and sensor firmware
-|-- docker-compose.yml
-`-- README.md
+|   |-- flutter/        # Rider-facing Flutter app (Android / iOS / web)
+|   `-- route_editor/   # Internal Flutter tool for editing bus routes
+|-- server/             # FastAPI backend, Dockerfile, tests, maintenance scripts
+|-- hardware/           # ESP32 firmware (GPS/PM unit, ESP32-CAM, MAC helper)
+|-- docs/               # Play Store listing, privacy policy, release checklist
+|-- docker-compose.yml          # MongoDB + Mosquitto + API
+`-- docker-compose.tunnel.yml   # Optional Cloudflare Tunnel overlay
 ```
 
-## Quick Start
+## Getting Started
 
 ### Backend
 
-From the repository root:
+Copy [.env.example](.env.example) (and optionally [server/.env.example](server/.env.example))
+to `.env` and fill in the values, then from the repository root:
 
 ```bash
 docker-compose up -d --build
 docker-compose logs -f
-```
-
-Health check:
-
-```bash
 curl http://localhost:8000/health
 ```
 
-### Production Tunnel
+This starts MongoDB, Mosquitto, and the API on port `8000`.
 
-To stop exposing the API through router port forwarding, start the stack with the Cloudflare Tunnel override:
+Backend tests:
+
+```bash
+cd server
+pip install -r requirements.txt pytest
+pytest tests
+```
+
+For production, the Cloudflare Tunnel overlay keeps the API and MQTT WebSocket
+ports bound to localhost and exposes them through `cloudflared`:
 
 ```bash
 docker-compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d --build
 ```
 
-Setup steps live in [server/README.md](server/README.md). This production overlay moves `8000` and `9001` to localhost-only bindings and runs `cloudflared` in Docker.
+See [server/README.md](server/README.md) for setup details.
 
 ### Flutter App
 
-From `apps/flutter/`:
-
 ```bash
+cd apps/flutter
 flutter pub get
 flutter run
-flutter analyze
-flutter test
 ```
 
-If generated Dart code needs to be refreshed:
+See [apps/flutter/README.md](apps/flutter/README.md) for `--dart-define` options
+(local vs. hosted backend, MQTT settings).
+
+### Route Editor
 
 ```bash
-flutter pub run build_runner build --delete-conflicting-outputs
+cd apps/route_editor
+flutter pub get
+flutter run
 ```
+
+See [apps/route_editor/README.md](apps/route_editor/README.md).
 
 ### Hardware
 
-Firmware lives in `hardware/`.
-
-- `hardware/esp32_cam/`: passenger counting and camera unit
 - `hardware/pm/`: GPS and air-quality unit
+- `hardware/esp32_cam/`: door passenger-counting and camera unit
 - `hardware/get_mac_address/`: helper sketch for device registration
 
-See [hardware/README.md](hardware/README.md) for setup details.
+See [hardware/README.md](hardware/README.md) for board settings and configuration.
 
-## Repo Notes
+## Configuration and Secrets
 
-- Generated Flutter build output and local secrets are intentionally ignored.
-- Use [server/.env.example](server/.env.example) and [.env.example](.env.example) as templates for local configuration.
-- The repo is already organized as a monorepo, so cleanup is mostly about keeping build artifacts and tool-specific files out of source control.
-- GitHub Actions can read the same keys through repository `Secrets` and `Variables`, especially `API_SECRET_KEY` and `ADMIN_PASSWORD`.
-- Required server settings: `API_SECRET_KEY` (protected endpoints return 503 without it) and `ADMIN_PASSWORD` (admin endpoints are disabled without it). Set `CORS_ORIGINS` to the comma-separated web origins that need browser access (empty by default), and `OTA_PUBLIC_BASE_URL` or `OTA_FALLBACK_IP` if devices cannot reach the auto-detected LAN IP.
-- For local development only, `ALLOW_INSECURE_DEV=true` (in the root `.env`) lets `docker-compose up` run with an empty `API_SECRET_KEY`, leaving protected endpoints open. Never set it in production.
+- Local secrets (`.env`, firmware `config.h`) are git-ignored; use the `.env.example` files as templates.
+- GitHub Actions reads the same keys from repository Secrets and Variables, notably
+  `API_SECRET_KEY` and `ADMIN_PASSWORD`.
+
+## License
+
+The backend is released under the MIT License, see [server/LICENSE](server/LICENSE).
