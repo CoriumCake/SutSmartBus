@@ -23,12 +23,17 @@ flutter run -d windows   # or linux, macos, chrome, or a mobile device
 
 ### Configuration
 
-Unlike the main app, the route editor does not use `--dart-define`. The
-backend connection is set by constants in `lib/config/env.dart`:
+The backend connection is set by constants in `lib/config/env.dart`, except
+the API key, which is passed at build time:
+
+```bash
+flutter run -d windows --dart-define=API_SECRET_KEY=<your key>
+```
+
 
 | Constant | Purpose |
 | --- | --- |
 | `connectionMode` | `tunnel` uses `apiUrl`; any other value uses `http://serverIp:apiPort` |
 | `apiUrl` | Hosted API base URL |
 | `serverIp`, `apiPort` | Local backend host and port (Android emulator maps `localhost` to `10.0.2.2`) |
-| `apiSecretKey` | Sent as the `X-API-Key` header when not empty |
+| `apiSecretKey` | From `--dart-define=API_SECRET_KEY`. Sent as the `X-API-Key` header when not empty. Never commit it. |
