@@ -61,3 +61,6 @@ apps/flutter/ios/Flutter/ephemeral/
 hardware/esp32_cam/config.h
 hardware/pm/config.h
 
+
+# AI tool configs (may contain tokens)
+.gemini/
